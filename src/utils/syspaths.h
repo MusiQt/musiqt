@@ -21,8 +21,6 @@
 
 #include <QString>
 
-#include "xdg.h"
-
 /**
  * This is an utility class to deal with app dirs.
  */

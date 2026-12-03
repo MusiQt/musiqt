@@ -18,6 +18,8 @@
 
 #include "syspaths.h"
 
+#include "xdg.h"
+
 #include <QApplication>
 #include <QDir>
 
