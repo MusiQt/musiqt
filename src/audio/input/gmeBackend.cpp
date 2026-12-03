@@ -1,5 +1,5 @@
 /*
- *  Copyright (C) 2006-2025 Leandro Nini
+ *  Copyright (C) 2006-2026 Leandro Nini
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -194,31 +194,58 @@ void gmeBackend::getInfo()
         return;
     }
 
+    QString title;
+    QString artist;
+    QString copyright;
+    QString system;
+    QString game;
+    QString dumper;
+    QString comment;
+
+#if GME_VERSION >= 0x000606
+    if (ti->isUtf8)
+    {
+        // metadata is UTF-8 (or ASCII)
+        title     = QString::fromUtf8(ti->song);
+        artist    = QString::fromUtf8(ti->author);
+        copyright = QString::fromUtf8(ti->copyright);
+        system    = QString::fromUtf8(ti->system);
+        game      = QString::fromUtf8(ti->game);
+        dumper    = QString::fromUtf8(ti->dumper);
+        comment   = QString::fromUtf8(ti->comment);
+    }
+    else
+#endif
+    {
+        // metadata is some unspecified ANSI codepage
+        // use the configured one
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
 #  if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
-    auto toUtf16 = QStringDecoder(gmeConfig::instance().encoding());
+        auto toUtf16 = QStringDecoder(gmeConfig::instance().encoding());
 #  else
-    auto toUtf16 = QStringDecoder(gmeConfig::instance().encoding().toUtf8());
+        auto toUtf16 = QStringDecoder(gmeConfig::instance().encoding().toUtf8());
 #  endif
 
-    QString title     = toUtf16(QByteArray(ti->song));
-    QString artist    = toUtf16(QByteArray(ti->author));
-    QString copyright = toUtf16(QByteArray(ti->copyright));
-    QString system    = toUtf16(QByteArray(ti->system));
-    QString game      = toUtf16(QByteArray(ti->game));
-    QString dumper    = toUtf16(QByteArray(ti->dumper));
-    QString comment   = toUtf16(QByteArray(ti->comment));
+        title     = toUtf16(QByteArray(ti->song));
+        artist    = toUtf16(QByteArray(ti->author));
+        copyright = toUtf16(QByteArray(ti->copyright));
+        system    = toUtf16(QByteArray(ti->system));
+        game      = toUtf16(QByteArray(ti->game));
+        dumper    = toUtf16(QByteArray(ti->dumper));
+        comment   = toUtf16(QByteArray(ti->comment));
 #else
-    QTextCodec *codec = QTextCodec::codecForName(gmeConfig::instance().encoding().toLatin1());
+        QTextCodec *codec = QTextCodec::codecForName(gmeConfig::instance().encoding().toLatin1());
 
-    QString title     = codec->toUnicode(QByteArray(ti->song));
-    QString artist    = codec->toUnicode(QByteArray(ti->author));
-    QString copyright = codec->toUnicode(QByteArray(ti->copyright));
-    QString system    = codec->toUnicode(QByteArray(ti->system));
-    QString game      = codec->toUnicode(QByteArray(ti->game));
-    QString dumper    = codec->toUnicode(QByteArray(ti->dumper));
-    QString comment   = codec->toUnicode(QByteArray(ti->comment));
+        title     = codec->toUnicode(QByteArray(ti->song));
+        artist    = codec->toUnicode(QByteArray(ti->author));
+        copyright = codec->toUnicode(QByteArray(ti->copyright));
+        system    = codec->toUnicode(QByteArray(ti->system));
+        game      = codec->toUnicode(QByteArray(ti->game));
+        dumper    = codec->toUnicode(QByteArray(ti->dumper));
+        comment   = codec->toUnicode(QByteArray(ti->comment));
 #endif
+    }
+
     m_metaData.addInfo(metaData::TITLE, title);
     m_metaData.addInfo(metaData::ARTIST, artist);
     m_metaData.addInfo(gettext("copyright"), copyright);
