@@ -1046,20 +1046,122 @@ sidConfigFrame::sidConfigFrame(QWidget* win) :
             SIDSETTINGS.digiboost = val;
         }
     );
-#ifdef FEAT_RESID_CAPS_TUNABLE
-    // TODO
-#elif defined FEAT_RESID_CAPS
-    cBox = new QCheckBox(tr("Old 6581 caps"));
-    cBox->setToolTip(tr("Old 2200pF capacitors for 6581 filter, in place of the standard 470pF ones.\nWhen enabled the filter cutoff is lower."));
+#ifdef FEAT_RESID_STRONGPS
+    cBox = new QCheckBox(tr("Strong 6581 PS"));
+    cBox->setChecked(SIDSETTINGS.strongPS);
+    cBox->setToolTip(tr("If enabled, when Pulse and Saw are combined the topbit is not pulled down, providing a stronger sound."));
     vert->addWidget(cBox);
-    cBox->setChecked(SIDSETTINGS.old6581caps);
     connect(cBox, &QCheckBox::toggled,
         [](bool val) {
-            SIDSETTINGS.old6581caps = val;
+            SIDSETTINGS.strongPS = val;
         }
     );
 #endif
-
+    QVBoxLayout *capsFrame = new QVBoxLayout();
+    vert->addLayout(capsFrame);
+    capsFrame->addWidget(new QLabel(tr("6581 caps"), this));
+    QComboBox *capsBox = new QComboBox(this);
+    capsFrame->addWidget(capsBox);
+#ifdef FEAT_RESID_CAPS_TUNABLE
+    {
+        QStringList items;
+        items << "470pF" << "2200pF" << "330pF";
+        capsBox->addItems(items);
+        capsBox->setMaxVisibleItems(items.size());
+    }
+    capsBox->setToolTip(tr("Standard 470pF caps for a bright filter\nOld 2200pF capacitors for a lower filter cutoff\nSpecial 330pF caps for an extra-bright filter"));
+    switch (SIDSETTINGS.caps6581)
+    {
+    default:
+    case SidConfig::C470PF:
+        val = 0;
+        break;
+    case SidConfig::C2200PF:
+        val = 1;
+        break;
+    case SidConfig::C330PF:
+        val = 2;
+        break;
+    }
+    capsBox->setCurrentIndex(val);
+    connect(capsBox, QOverload<int>::of(&QComboBox::currentIndexChanged),
+        [](int val) {
+            switch (val)
+            {
+            case 0:
+                SIDSETTINGS.caps6581 = SidConfig::C470PF;
+                break;
+            case 1:
+                SIDSETTINGS.caps6581 = SidConfig::C2200PF;
+                break;
+            case 2:
+                SIDSETTINGS.caps6581 = SidConfig::C330PF;
+                break;
+            }
+        }
+    );
+#elif defined FEAT_RESID_CAPS
+    {
+        QStringList items;
+        items << "470pF" << "2200pF";
+        capsBox->addItems(items);
+        capsBox->setMaxVisibleItems(items.size());
+    }
+    capsBox->setToolTip(tr("Standard 470pF caps for a bright filter\nOld 2200pF capacitors for a lower filter cutoff"));
+    val = SIDSETTINGS.old6581caps ? 1 : 0;
+    capsBox->setCurrentIndex(val);
+    connect(capsBox, QOverload<int>::of(&QComboBox::currentIndexChanged),
+        [](int val) {
+            switch (val)
+            {
+            case 0:
+                SIDSETTINGS.old6581caps = false;
+                break;
+            case 1:
+                SIDSETTINGS.old6581caps = true;
+                break;
+            }
+        }
+    );
+#endif
+#ifdef FEAT_SID_V5
+    QVBoxLayout *oplFrame = new QVBoxLayout();
+    vert->addLayout(oplFrame);
+    oplFrame->addWidget(new QLabel(tr("OPL model"), this));
+    QComboBox *oplBox = new QComboBox(this);
+    oplFrame->addWidget(oplBox);
+    {
+        QStringList items;
+        items << "YM3526 (OPL)" << "YM3812 (OPL2)";
+        oplBox->addItems(items);
+        oplBox->setMaxVisibleItems(items.size());
+    }
+    oplBox->setToolTip(tr("Yamaha OPL 3526\nYamaha OPL2 3812"));
+    switch (SIDSETTINGS.oplModel)
+    {
+    default:
+    case SidConfig::YM3526:
+        val = 0;
+        break;
+    case SidConfig::YM3812:
+        val = 1;
+        break;
+    }
+    oplBox->setCurrentIndex(val);
+    connect(oplBox, QOverload<int>::of(&QComboBox::currentIndexChanged),
+        [](int val) {
+            switch (val)
+            {
+            case 0:
+                SIDSETTINGS.oplModel = SidConfig::YM3526;
+                break;
+            case 1:
+                SIDSETTINGS.oplModel = SidConfig::YM3812;
+                break;
+            }
+        }
+    );
+#endif
     QVBoxLayout *biasFrame = new QVBoxLayout();
     vert->addLayout(biasFrame);
     QLabel *label = new QLabel(tr("DAC Bias for reSID"), this);
