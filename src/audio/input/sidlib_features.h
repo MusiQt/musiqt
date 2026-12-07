@@ -1,7 +1,7 @@
 /*
  * This file is part of sidplayfp, a console SID player.
  *
- * Copyright 2021-2024 Leandro Nini
+ * Copyright 2021-2026 Leandro Nini
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -57,6 +57,17 @@
 #if LIBSIDPLAYFP_VERSION_MAJ > 2
 #  define FEAT_NO_CREATE
 #  define FEAT_RESID_CAPS
+#endif
+
+#if LIBSIDPLAYFP_VERSION_MAJ > 3 || (LIBSIDPLAYFP_VERSION_MAJ == 3 && LIBSIDPLAYFP_VERSION_MIN >= 1)
+#  define FEAT_RESID_NEW_TUNABLES
+#endif
+
+#if LIBSIDPLAYFP_VERSION_MAJ > 3 || (LIBSIDPLAYFP_VERSION_MAJ == 3 && LIBSIDPLAYFP_VERSION_MIN >= 2)
+#  define FEAT_SID_V5
+#  define FEAT_RESID_CAPS_TUNABLE
+#  define FEAT_RESID_NOISE
+#  define FEAT_RESID_STRONGPS
 #endif
 
 #endif

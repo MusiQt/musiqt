@@ -56,8 +56,24 @@ struct sidConfig_t
 #ifdef FEAT_CW_STRENGTH
     SidConfig::sid_cw_t cwStrength;
 #endif
-#ifdef FEAT_RESID_CAPS
+#ifdef FEAT_RESID_CAPS_TUNABLE
+    SidConfig::sid_caps_t caps6581;
+#elif defined FEAT_RESID_CAPS
     bool old6581caps;
+#endif
+#ifdef FEAT_RESID_NEW_TUNABLES
+    int leakage;
+    int offset6581;
+    int dcbRes;
+#endif
+#ifdef FEAT_RESID_NOISE
+    int noiseLevel;
+#endif
+#ifdef FEAT_RESID_STRONGPS
+    bool strongPS;
+#endif
+#ifdef FEAT_SID_V5
+    SidConfig::opl_model_t oplModel;
 #endif
     SidConfig::c64_model_t c64Model;
     bool forceC64Model;

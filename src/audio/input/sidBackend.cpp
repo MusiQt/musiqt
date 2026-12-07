@@ -163,8 +163,25 @@ void sidConfig::loadSettings()
 #ifdef FEAT_CW_STRENGTH
     m_settings.cwStrength = (SidConfig::sid_cw_t)load("Combined waveforms strength", SidConfig::AVERAGE);
 #endif
-#ifdef FEAT_RESID_CAPS
+
+#ifdef FEAT_RESID_CAPS_TUNABLE
+    m_settings.caps6581 = (SidConfig::sid_caps_t)load("6581 capacitors", SidConfig::C470PF);
+#elif defined FEAT_RESID_CAPS
     m_settings.old6581caps = load("Old 6581 capacitors", false);
+#endif
+#ifdef FEAT_RESID_NEW_TUNABLES
+    m_settings.leakage = load("DAC leakage", 500);
+    m_settings.offset6581 = load("6581 Wave offset", 500);
+    m_settings.dcbRes = load("DC-Blocker resistance", 500);
+#endif
+#ifdef FEAT_RESID_NOISE
+    m_settings.noiseLevel = load("Noise level", 500);
+#endif
+#ifdef FEAT_RESID_STRONGPS
+    m_settings.strongPS = load("Strong 6581 PS", false);
+#endif
+#ifdef FEAT_SID_V5
+    m_settings.oplModel = (SidConfig::opl_model_t)load("OPL model", SidConfig::YM3526);
 #endif
     m_settings.c64Model = (SidConfig::c64_model_t)load("C64 Model", SidConfig::PAL);
     m_settings.sidModel = (SidConfig::sid_model_t)load("SID model", SidConfig::MOS6581);
@@ -194,8 +211,25 @@ void sidConfig::saveSettings()
 #ifdef FEAT_CW_STRENGTH
     save("Combined waveforms strength", m_settings.cwStrength);
 #endif
-#ifdef FEAT_RESID_CAPS
+
+#ifdef FEAT_RESID_CAPS_TUNABLE
+    save("6581 capacitors", m_settings.caps6581);
+#elif defined FEAT_RESID_CAPS
     save("Old 6581 capacitors", m_settings.old6581caps);
+#endif
+#ifdef FEAT_RESID_NEW_TUNABLES
+    save("DAC leakage", m_settings.leakage);
+    save("6581 Wave offset", m_settings.offset6581);
+    save("DC-Blocker resistance", m_settings.dcbRes);
+#endif
+#ifdef FEAT_RESID_NOISE
+    save("Noise level", m_settings.noiseLevel);
+#endif
+#ifdef FEAT_RESID_STRONGPS
+    save("Strong 6581 PS", m_settings.strongPS);
+#endif
+#ifdef FEAT_SID_V5
+    save("OPL Model", m_settings.oplModel);
 #endif
     save("C64 Model", m_settings.c64Model);
     save("SID model", m_settings.sidModel);
@@ -404,7 +438,9 @@ void sidBackend::createEmu()
 #ifdef FEAT_CW_STRENGTH
         tmpResid->combinedWaveformsStrength(sidConfig::instance().cwStrength());
 #endif
-#ifdef FEAT_RESID_CAPS
+#ifdef FEAT_RESID_CAPS_TUNABLE
+        tmpResid->set6581caps(sidConfig::instance().caps6581());
+#elif defined FEAT_RESID_CAPS
         tmpResid->enableOld6581caps(sidConfig::instance().old6581caps());
 #endif
 
@@ -1010,18 +1046,18 @@ sidConfigFrame::sidConfigFrame(QWidget* win) :
             SIDSETTINGS.digiboost = val;
         }
     );
+#ifdef FEAT_RESID_CAPS_TUNABLE
+    // TODO
+#elif defined FEAT_RESID_CAPS
     cBox = new QCheckBox(tr("Old 6581 caps"));
     cBox->setToolTip(tr("Old 2200pF capacitors for 6581 filter, in place of the standard 470pF ones.\nWhen enabled the filter cutoff is lower."));
     vert->addWidget(cBox);
-#ifdef FEAT_RESID_CAPS
     cBox->setChecked(SIDSETTINGS.old6581caps);
     connect(cBox, &QCheckBox::toggled,
         [](bool val) {
             SIDSETTINGS.old6581caps = val;
         }
     );
-#else
-    cBox->setDisabled(true);
 #endif
 
     QVBoxLayout *biasFrame = new QVBoxLayout();
