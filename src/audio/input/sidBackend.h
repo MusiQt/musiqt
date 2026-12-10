@@ -155,7 +155,9 @@ public:
 #ifdef FEAT_CW_STRENGTH
     SidConfig::sid_cw_t cwStrength() const { return m_settings.cwStrength; }
 #endif
-#ifdef FEAT_RESID_CAPS
+#ifdef FEAT_RESID_CAPS_TUNABLE
+    SidConfig::sid_caps_t caps6581() const { return m_settings.caps6581; }
+#elif defined FEAT_RESID_CAPS
     bool old6581caps() const { return m_settings.old6581caps; }
 #endif
     SidConfig::c64_model_t c64Model() const { return m_settings.c64Model; }

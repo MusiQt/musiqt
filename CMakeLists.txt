@@ -463,6 +463,7 @@ if(SIDPLAYFP)
         CHECK_INCLUDE_FILE_CXX(sidplayfp/builders/resid.h HAVE_SIDPLAYFP_BUILDERS_RESID_H)
         CHECK_INCLUDE_FILE_CXX(sidplayfp/builders/hardsid.h HAVE_SIDPLAYFP_BUILDERS_HARDSID_H)
         CHECK_INCLUDE_FILE_CXX(sidplayfp/builders/exsid.h HAVE_SIDPLAYFP_BUILDERS_EXSID_H)
+        CHECK_INCLUDE_FILE_CXX(sidplayfp/builders/usbsid.h HAVE_SIDPLAYFP_BUILDERS_USBSID_H)
     endif()
 endif()
 

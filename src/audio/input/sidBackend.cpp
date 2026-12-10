@@ -38,6 +38,9 @@
 #ifdef HAVE_SIDPLAYFP_BUILDERS_EXSID_H
 #  include <sidplayfp/builders/exsid.h>
 #endif
+#ifdef HAVE_SIDPLAYFP_BUILDERS_USBSID_H
+#  include <sidplayfp/builders/usbsid.h>
+#endif
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -96,6 +99,9 @@ const char engines[][8] =
 #endif
 #ifdef HAVE_SIDPLAYFP_BUILDERS_EXSID_H
     "exSID",
+#endif
+#ifdef HAVE_SIDPLAYFP_BUILDERS_USBSID_H
+    "usbSID",
 #endif
 };
 
@@ -502,6 +508,19 @@ void sidBackend::createEmu()
         emuSid = (sidbuilder*)tmpExsid;
     }
 #endif
+#ifdef HAVE_SIDPLAYFP_BUILDERS_USBSID_H
+    if (!sidConfig::instance().engine().compare(engines[eng++]))
+    {
+        USBSIDBuilder *tmpUsbsid = new USBSIDBuilder("Musiqt usbSID");
+#ifndef FEAT_NO_CREATE
+        tmpUsbsid->create(emu->info().maxsids());
+#endif
+#ifndef FEAT_FILTER_DISABLE
+        tmpUsbsid->filter(sidConfig::instance().filter());
+#endif
+        emuSid = (sidbuilder*)tmpUsbsid;
+    }
+#endif
 
     if (emuSid == nullptr)
     {
@@ -821,6 +840,9 @@ sidConfigFrame::sidConfigFrame(QWidget* win) :
     engBox->addItem(engines[eng++]);
 #endif
 #ifdef HAVE_SIDPLAYFP_BUILDERS_EXSID_H
+    engBox->addItem(engines[eng++]);
+#endif
+#ifdef HAVE_SIDPLAYFP_BUILDERS_USBSID_H
     engBox->addItem(engines[eng++]);
 #endif
 

@@ -66,6 +66,9 @@
 /* Define if you have the <sidplayfp/builders/resid.h> header file. */
 #cmakedefine  HAVE_SIDPLAYFP_BUILDERS_RESID_H
 
+/* Define if you have the <sidplayfp/builders/usbsid.h> header file. */
+#cmakedefine  HAVE_SIDPLAYFP_BUILDERS_USBSID_H
+
 /* Define if you have libsndfile (-lsndfile). */
 #cmakedefine  HAVE_SNDFILE
 
